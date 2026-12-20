@@ -48,16 +48,20 @@ O diagnóstico padrão-ouro da malária baseia-se na análise microscópica manu
 ```text
 tcc-malaria-deep-learning/
 ├── notebooks/
-│   └── malaria_experiments_kaggle.ipynb   # Notebook completo pronto para execução no Kaggle GPU
+│   └── malaria_experiments_kaggle.ipynb   # Notebook autossuficiente pronto para execução no Kaggle GPU
 ├── src/
+│   ├── __init__.py
+│   ├── config.py                          # Hiperparâmetros e diretórios padronizados
 │   ├── dataset.py                         # Validação de integridade, split estratificado e DataLoaders
 │   ├── models.py                          # Definição da Custom CNN, MobileNetV2 e ResNet-50
 │   ├── train.py                           # Loop de treinamento com Adam, BCE e Early Stopping
-│   └── evaluate.py                        # Métricas diagnósticas, curva ROC, matrizes e latência (ms)
+│   ├── evaluate.py                        # Métricas diagnósticas, curva ROC, matrizes e latência (ms)
+│   └── run_all.py                         # Orquestrador completo do pipeline experimental
 ├── results/
 │   ├── figures/                           # Gráficos em alta resolução (300 DPI) usados no artigo
 │   └── metrics/                           # Tabelas comparativas em CSV/JSON geradas na simulação
 ├── requirements.txt                       # Dependências Python para reprodutibilidade
+├── LICENSE
 ├── .gitignore
 └── README.md
 ```
@@ -67,10 +71,12 @@ tcc-malaria-deep-learning/
 ## 🚀 Como Reproduzir os Experimentos
 
 ### Opção 1: Kaggle Notebooks (Recomendado — GPU Gratuita)
-1. Crie um novo Notebook no [Kaggle](https://www.kaggle.com/) e habilite o acelerador de hardware **GPU T4** ou **GPU P100** em *Settings → Accelerator*.
-2. Adicione o dataset oficial **Malaria Cell Images Dataset** (*iarunava/cell-images-for-detecting-malaria*) via *Add Input*.
-3. Importe e execute o notebook `notebooks/malaria_experiments_kaggle.ipynb`.
-4. Todas as métricas, matrizes de confusão e gráficos em alta definição serão salvos automaticamente no diretório de saída (`/kaggle/working/results`).
+1. Crie um novo Notebook no [Kaggle](https://www.kaggle.com/) e habilite em *Settings*:
+   * **Accelerator:** `GPU T4 x2` ou `GPU P100`
+   * **Internet:** `On` *(necessário para baixar os pesos pré-treinados ImageNet)*
+2. Adicione o dataset oficial **Malaria Cell Images Dataset** (`iarunava/cell-images-for-detecting-malaria`) via *Add Input*.
+3. Importe e execute o notebook `notebooks/malaria_experiments_kaggle.ipynb` (*Run All*).
+4. Ao final, todas as métricas, matrizes de confusão e gráficos em 300 DPI serão empacotados em `/kaggle/working/tcc_resultados_kaggle.zip`.
 
 ### Opção 2: Execução Local (Python + GPU CUDA)
 ```bash
@@ -88,9 +94,8 @@ source .venv/bin/activate
 # 3. Instale as dependências
 pip install -r requirements.txt
 
-# 4. Execute o pipeline de treinamento e avaliação
-python src/train.py
-python src/evaluate.py
+# 4. Execute o pipeline completo (treino, teste cego, benchmark de latência e gráficos)
+python -m src.run_all --data-dir caminho/para/cell_images
 ```
 
 ---
