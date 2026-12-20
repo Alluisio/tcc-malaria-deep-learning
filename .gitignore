@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Jupyter / Kaggle
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Datasets (não versionar imagens brutas)
+data/
+cell_images/
+*.zip
+
+# Pesos e checkpoints pesados de modelos
+*.pth
+*.pt
+*.h5
+*.ckpt
+*.onnx
+
+# Sistema Operacional / IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

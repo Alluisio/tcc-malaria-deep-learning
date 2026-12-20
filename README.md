@@ -1,0 +1,121 @@
+# 🧬 Classificação Automatizada de Células Infectadas por Malária com Deep Learning
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![Kaggle](https://img.shields.io/badge/Kaggle-GPU%20Notebooks-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white)
+![License](https://img.shields.io/badge/Licen%C3%A7a-MIT-green?style=for-the-badge)
+
+> **Trabalho de Conclusão de Curso (TCC)** — Bacharelado em Engenharia de Software  
+> **Instituição:** Centro Universitário Internacional UNINTER – Escola Superior Politécnica  
+> **Autor:** Alluisio Machado da Silva  
+> **Orientador:** Prof. Allan Christian Krainski Ferrari  
+
+---
+
+## 📌 Sobre o Projeto
+
+Este repositório contém o código-fonte, o *pipeline* de pré-processamento, os experimentos comparativos e os gráficos gerados para o artigo científico:
+
+> **"Estudo Comparativo de Arquiteturas de Aprendizado Profundo para Classificação Automatizada de Células Infectadas por Malária"**
+
+O diagnóstico padrão-ouro da malária baseia-se na análise microscópica manual de esfregaços sanguíneos corados com Giemsa — um processo demorado e suscetível à fadiga visual e à variabilidade interobservador. Este estudo avalia empiricamente o compromisso (*trade-off*) entre **acurácia diagnóstica** (especialmente sensibilidade/*recall* para redução de falsos negativos) e **eficiência computacional** (latência de inferência e tamanho do modelo) de três arquiteturas de Redes Neurais Convolucionais (*Convolutional Neural Networks* – CNNs).
+
+---
+
+## 🧪 Arquiteturas Avaliadas
+
+| Modelo | Paradigma | Características Principais | Foco da Análise |
+| :--- | :--- | :--- | :--- |
+| **Custom CNN** | Treinamento do zero (*from scratch*) | 4 blocos convolucionais (`3x3`), *Batch Normalization*, *Max Pooling*, *Dropout* (`0.3`) e saída *Sigmoid* | *Baseline* leve e customizado para o domínio celular |
+| **MobileNetV2** | *Transfer Learning* (ImageNet) | Convoluções separáveis em profundidade (*Depthwise Separable Convolutions*) e resíduos invertidos | Baixa latência e viabilidade em hardware limitado/embarcado |
+| **ResNet-50** | *Transfer Learning* (ImageNet) | Rede residual profunda com conexões de atalho (*Skip Connections*) | Referência de alta capacidade extrativa |
+
+---
+
+## 🗂️ Base de Dados
+
+* **Dataset:** *Malaria Cell Images Dataset* — disponibilizado originalmente pelo *Lister Hill National Center for Biomedical Communications* (*National Institutes of Health* – NIH) e espelhado oficialmente no Kaggle.
+* **Composição:** **27.558 imagens** de eritrócitos segmentados de esfregaços delgados, perfeitamente balanceadas:
+  * **13.779** células parasitadas (`Parasitized` – *Plasmodium falciparum*)
+  * **13.779** células saudáveis (`Uninfected`)
+* **Particionamento Estratificado:** `70%` Treino (19.290) | `15%` Validação (4.134) | `15%` Teste Cego (4.134).
+* **Pré-processamento:** Redimensionamento para `128x128` pixels, normalização `[0, 1]` e *data augmentation* no conjunto de treino (rotação ±20°, espelhamento horizontal/vertical e translação de 10%).
+
+---
+
+## 📁 Estrutura do Repositório
+
+```text
+tcc-malaria-deep-learning/
+├── notebooks/
+│   └── malaria_experiments_kaggle.ipynb   # Notebook completo pronto para execução no Kaggle GPU
+├── src/
+│   ├── dataset.py                         # Validação de integridade, split estratificado e DataLoaders
+│   ├── models.py                          # Definição da Custom CNN, MobileNetV2 e ResNet-50
+│   ├── train.py                           # Loop de treinamento com Adam, BCE e Early Stopping
+│   └── evaluate.py                        # Métricas diagnósticas, curva ROC, matrizes e latência (ms)
+├── results/
+│   ├── figures/                           # Gráficos em alta resolução (300 DPI) usados no artigo
+│   └── metrics/                           # Tabelas comparativas em CSV/JSON geradas na simulação
+├── requirements.txt                       # Dependências Python para reprodutibilidade
+├── .gitignore
+└── README.md
+```
+
+---
+
+## 🚀 Como Reproduzir os Experimentos
+
+### Opção 1: Kaggle Notebooks (Recomendado — GPU Gratuita)
+1. Crie um novo Notebook no [Kaggle](https://www.kaggle.com/) e habilite o acelerador de hardware **GPU T4** ou **GPU P100** em *Settings → Accelerator*.
+2. Adicione o dataset oficial **Malaria Cell Images Dataset** (*iarunava/cell-images-for-detecting-malaria*) via *Add Input*.
+3. Importe e execute o notebook `notebooks/malaria_experiments_kaggle.ipynb`.
+4. Todas as métricas, matrizes de confusão e gráficos em alta definição serão salvos automaticamente no diretório de saída (`/kaggle/working/results`).
+
+### Opção 2: Execução Local (Python + GPU CUDA)
+```bash
+# 1. Clone o repositório
+git clone https://github.com/Alluisio/tcc-malaria-deep-learning.git
+cd tcc-malaria-deep-learning
+
+# 2. Crie e ative o ambiente virtual
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# Linux/macOS:
+source .venv/bin/activate
+
+# 3. Instale as dependências
+pip install -r requirements.txt
+
+# 4. Execute o pipeline de treinamento e avaliação
+python src/train.py
+python src/evaluate.py
+```
+
+---
+
+## 📊 Resultados Comparativos *(Em Atualização)*
+
+> Os resultados abaixo serão preenchidos automaticamente ao término da bateria de treinamentos e testes cegos na etapa experimental.
+
+| Arquitetura | Acurácia | Sensibilidade (*Recall*) | Precisão | *F1-Score* | *AUC-ROC* | Latência Média (ms/img) | Tamanho (MB) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Custom CNN** | *—* | *—* | *—* | *—* | *—* | *—* | *—* |
+| **MobileNetV2** | *—* | *—* | *—* | *—* | *—* | *—* | *—* |
+| **ResNet-50** | *—* | *—* | *—* | *—* | *—* | *—* | *—* |
+
+---
+
+## 📚 Referências Principais
+
+* **RAJARAMAN, S. et al.** *Pre-trained convolutional neural networks as feature extractors toward improved malaria parasite detection in thin blood smear images*. PeerJ, v. 6, e4568, 2018. DOI: [10.7717/peerj.4568](https://doi.org/10.7717/peerj.4568).
+* **HE, K. et al.** *Deep residual learning for image recognition*. IEEE CVPR, 2016.
+* **SANDLER, M. et al.** *MobileNetV2: Inverted residuals and linear bottlenecks*. IEEE CVPR, 2018.
+* **POOSTCHI, M. et al.** *Image analysis and machine learning for detecting malaria*. Translational Research, v. 197, p. 36-55, 2018.
+
+---
+
+## 📄 Licença
+
+Este projeto é distribuído para fins acadêmicos e científicos sob a licença **MIT**.
