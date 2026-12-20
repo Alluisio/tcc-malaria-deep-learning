@@ -321,15 +321,53 @@ def plot_efficiency_tradeoff(
     sizes = [r["model_size_mb"] for r in results]
 
     # Painel 1: Dispersão Latência vs F1-Score (tamanho da bolha proporcional ao tamanho em MB)
-    for lbl, col, lat, f1_val, sz in zip(labels, colors, latencies, f1s, sizes):
-        axes[0].scatter(lat, f1_val, s=max(120, sz * 8), color=col, alpha=0.85, edgecolors="black", linewidth=1.2, label=f"{lbl} ({sz:.1f} MB)")
-        axes[0].annotate(f"{lbl}\n({f1_val:.2f}% | {lat:.2f} ms)", (lat, f1_val), textcoords="offset points", xytext=(0, 14), ha="center", fontsize=8.5, fontweight="bold")
+    x_pad = max(1.5, (max(latencies) - min(latencies)) * 0.22)
+    y_pad = max(0.25, (max(f1s) - min(f1s)) * 0.28)
+    axes[0].set_xlim(min(latencies) - x_pad * 0.45, max(latencies) + x_pad * 0.65)
+    axes[0].set_ylim(min(f1s) - y_pad * 0.65, max(f1s) + y_pad * 0.85)
 
-    axes[0].set_title("Compromisso: F1-Score vs. Latência de Inferência", fontsize=10.5, fontweight="bold")
+    for idx, (lbl, col, lat, f1_val, sz) in enumerate(zip(labels, colors, latencies, f1s, sizes)):
+        bubble_size = 140 + (sz / max(sizes)) * 420
+        axes[0].scatter(
+            lat,
+            f1_val,
+            s=bubble_size,
+            color=col,
+            alpha=0.88,
+            edgecolors="black",
+            linewidth=1.2,
+        )
+        # Posicionamento inteligente para evitar sobreposição com bordas e título
+        if lat == min(latencies):
+            xytext, ha = (14, 14), "left"
+        elif f1_val == max(f1s):
+            xytext, ha = (-18, -28), "right"
+        else:
+            xytext, ha = (-16, 14), "right"
+        axes[0].annotate(
+            f"{lbl}\n({f1_val:.2f}% | {lat:.2f} ms)",
+            (lat, f1_val),
+            textcoords="offset points",
+            xytext=xytext,
+            ha=ha,
+            fontsize=8.5,
+            fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.75),
+        )
+
+    # Legenda com marcadores de tamanho uniforme para visual limpo
+    handles = [
+        plt.Line2D(
+            [0], [0], marker="o", color="w", label=f"{lbl} ({sz:.2f} MB)",
+            markerfacecolor=col, markeredgecolor="black", markersize=8
+        )
+        for lbl, col, sz in zip(labels, colors, sizes)
+    ]
+    axes[0].set_title("Compromisso: F1-Score vs. Latência de Inferência", fontsize=10.5, fontweight="bold", pad=10)
     axes[0].set_xlabel("Latência Média por Imagem (ms) — Menor é melhor")
     axes[0].set_ylabel("F1-Score (%) — Maior é melhor")
     axes[0].grid(True, linestyle=":", alpha=0.6)
-    axes[0].legend(fontsize=8.5, loc="lower right")
+    axes[0].legend(handles=handles, fontsize=8.5, loc="lower right", frameon=True)
 
     # Painel 2: Barras de Tamanho do Modelo em Disco (MB)
     bars = axes[1].bar(labels, sizes, color=colors, edgecolor="black", linewidth=0.8, width=0.52)
