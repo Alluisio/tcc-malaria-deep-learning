@@ -100,15 +100,27 @@ python -m src.run_all --data-dir caminho/para/cell_images
 
 ---
 
-## 📊 Resultados Comparativos *(Em Atualização)*
+## 📊 Resultados Comparativos (Conjunto de Teste Cego — 4.134 imagens)
 
-> Os resultados abaixo serão preenchidos automaticamente ao término da bateria de treinamentos e testes cegos na etapa experimental.
+> **Ambiente experimental:** NVIDIA GeForce RTX 3070 Laptop GPU (8 GB VRAM), PyTorch `2.14.1+cu126`, CUDA `12.6`, Python `3.12.10` (`seed=42`, imagens `128x128`, *Early Stopping* com paciência = 5 épocas, latência medida em 1.000 iterações individuais com 50 *warmups*).
 
-| Arquitetura | Acurácia | Sensibilidade (*Recall*) | Precisão | *F1-Score* | *AUC-ROC* | Latência Média (ms/img) | Tamanho (MB) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Custom CNN** | *—* | *—* | *—* | *—* | *—* | *—* | *—* |
-| **MobileNetV2** | *—* | *—* | *—* | *—* | *—* | *—* | *—* |
-| **ResNet-50** | *—* | *—* | *—* | *—* | *—* | *—* | *—* |
+| Arquitetura | Acurácia | Sensibilidade (*Recall*) | Precisão | Especificidade | *F1-Score* | *AUC-ROC* | Falsos Negativos (FN) | Latência Média (ms/img) | Tamanho (MB) | Parâmetros |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Custom CNN** | 96,13% | 95,55% | 96,67% | 96,71% | 96,11% | 0,9904 | 92 | **1,25 ± 0,27 ms** | **1,62 MB** | **421.921** |
+| **MobileNetV2** | 96,57% | 95,94% | 97,16% | 97,19% | 96,54% | **0,9943** | 84 | 9,68 ± 2,19 ms | 8,73 MB | 2.225.153 |
+| **ResNet-50** | **97,24%** | **96,76%** | **97,70%** | **97,73%** | **97,23%** | 0,9940 | **67** | 10,63 ± 1,38 ms | 89,99 MB | 23.510.081 |
+
+### Principais Achados
+* **Máxima Segurança Diagnóstica (`ResNet-50`):** obteve a maior acurácia (**97,24%**) e sensibilidade (**96,76%**), reduzindo os falsos negativos para apenas 67 em 2.067 células parasitadas, ao custo de ocupar **89,99 MB** (23,51 milhões de parâmetros).
+* **Melhor Discriminação Global com Pegada Compacta (`MobileNetV2`):** atingiu a maior *AUC-ROC* (**0,9943**) e **96,57%** de acurácia ocupando apenas **8,73 MB** (10,3× menor que a ResNet-50) e convergindo em apenas **8 épocas**.
+* **Máxima Velocidade e Leveza (`Custom CNN`):** com apenas **421.921 parâmetros (1,62 MB)**, superou **96,13%** de acurácia com latência de **1,25 ms/imagem** (**8,5× mais rápida** que a ResNet-50 em inferência unitária na GPU), mostrando-se altamente competitiva para sistemas embarcados ou ambientes com memória extremamente restrita.
+
+<p align="center">
+  <img src="results/figures/matrizes_confusao.png" alt="Matrizes de Confusão Comparativas" width="90%"/>
+</p>
+<p align="center">
+  <img src="results/figures/tradeoff_eficiencia.png" alt="Trade-off F1-Score vs Latência e Tamanho" width="90%"/>
+</p>
 
 ---
 
