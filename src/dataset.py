@@ -200,6 +200,7 @@ def create_dataloaders(
         "test": MalariaCellDataset(*splits["test"], transform=eval_tf),
     }
 
+    use_persistent = config.num_workers > 0
     return {
         "train": DataLoader(
             datasets["train"],
@@ -207,6 +208,7 @@ def create_dataloaders(
             shuffle=True,
             num_workers=config.num_workers,
             pin_memory=pin_memory,
+            persistent_workers=use_persistent,
             generator=generator,
         ),
         "val": DataLoader(
@@ -215,6 +217,7 @@ def create_dataloaders(
             shuffle=False,
             num_workers=config.num_workers,
             pin_memory=pin_memory,
+            persistent_workers=use_persistent,
         ),
         "test": DataLoader(
             datasets["test"],
@@ -222,6 +225,7 @@ def create_dataloaders(
             shuffle=False,
             num_workers=config.num_workers,
             pin_memory=pin_memory,
+            persistent_workers=use_persistent,
         ),
     }
 
