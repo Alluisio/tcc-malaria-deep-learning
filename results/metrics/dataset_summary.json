@@ -1,0 +1,27 @@
+{
+  "integrity_stats": {
+    "total_scanned": 27560,
+    "ignored_non_image": 2,
+    "corrupted_removed": 0,
+    "valid_parasitized": 13779,
+    "valid_uninfected": 13779,
+    "total_valid": 27558
+  },
+  "splits": {
+    "train": {
+      "total": 19290,
+      "parasitized": 9645,
+      "uninfected": 9645
+    },
+    "val": {
+      "total": 4134,
+      "parasitized": 2067,
+      "uninfected": 2067
+    },
+    "test": {
+      "total": 4134,
+      "parasitized": 2067,
+      "uninfected": 2067
+    }
+  }
+}
